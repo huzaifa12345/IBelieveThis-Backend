@@ -211,7 +211,11 @@ const getAllProducts = async (req, res) => {
 
     console.log('INFO [PRODUCTS/GET_ALL]: Found', count, 'products');
     const productsWithReviews = await attachReviewStats(products);
-    res.set('Cache-Control', 'public, max-age=300');
+    // Admin list must not be HTTP-cached — image removes looked "undone"
+    res.set(
+      'Cache-Control',
+      includeInactive ? 'private, no-store' : 'public, max-age=60, must-revalidate'
+    );
     res.json({
       products: productsWithReviews,
       pagination: {
@@ -761,14 +765,30 @@ const updateProduct = async (req, res) => {
     if (discount_price !== undefined) updateData.discount_price = discount_price ? parseFloat(discount_price) : null;
     if (stock_quantity !== undefined) updateData.stock_quantity = parseInt(stock_quantity);
     if (category_id !== undefined) updateData.category_id = category_id;
-    if (image_url !== undefined) updateData.image_url = image_url;
-    if (images !== undefined) updateData.images = images;
     if (sizes !== undefined) updateData.sizes = sizes;
     if (brand !== undefined) updateData.brand = brand;
     if (category !== undefined) updateData.category = category;
     if (barcode !== undefined) updateData.barcode = barcode ? barcode.trim() : null;
 
-    await product.update(updateData);
+    // Images: always normalize. Sequelize JSON needs changed() or updates can be skipped.
+    if (images !== undefined) {
+      const normalizedImages = Array.isArray(images)
+        ? images.map((u) => String(u || '').trim()).filter(Boolean)
+        : [];
+      updateData.images = normalizedImages;
+      updateData.image_url =
+        image_url !== undefined && String(image_url || '').trim()
+          ? String(image_url).trim()
+          : normalizedImages[0] || null;
+    } else if (image_url !== undefined) {
+      updateData.image_url = image_url ? String(image_url).trim() : null;
+    }
+
+    Object.keys(updateData).forEach((key) => {
+      product.set(key, updateData[key]);
+      if (key === 'images' || key === 'sizes') product.changed(key, true);
+    });
+    await product.save();
     
     // Update stock entries if stock_quantity or sizes changed
     if (stock_quantity !== undefined || sizes !== undefined) {
