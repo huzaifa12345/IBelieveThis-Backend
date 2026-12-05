@@ -119,7 +119,7 @@ const createOrder = async (req, res) => {
           include: [{
             model: Product,
             as: 'product',
-            attributes: ['id', 'name', 'sku', 'image_url']
+            attributes: ['id', 'name', 'sku', 'barcode', 'image_url']
           }]
         },
         {
@@ -185,6 +185,27 @@ const createOrder = async (req, res) => {
           )
           .join('') || '';
 
+      // Owner notification includes barcode for warehouse picking
+      const ownerOrderItemsHtml =
+        completeOrder.order_items
+          ?.map((item) => {
+            const name = item.product_snapshot?.name || item.product?.name || 'Product';
+            const barcode =
+              item.product_snapshot?.barcode ||
+              item.product?.barcode ||
+              'N/A';
+            const size = item.selected_size ? ` (${item.selected_size})` : '';
+            return `
+        <tr>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;">${name}${size}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;font-family:monospace;">${barcode}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;">$${Number(item.unit_price || 0).toFixed(2)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;">$${Number(item.total_price || 0).toFixed(2)}</td>
+        </tr>`;
+          })
+          .join('') || '';
+
       const totalsHtml = `
               <div style="margin-top:16px;">
                 <p style="margin:0;color:#374151;"><strong>Subtotal:</strong> $${Number(calculatedSubtotal).toFixed(2)}</p>
@@ -205,6 +226,22 @@ const createOrder = async (req, res) => {
                 </thead>
                 <tbody>
                   ${orderItemsHtml}
+                </tbody>
+              </table>`;
+
+      const ownerItemsTableHtml = `
+              <table style="border-collapse:collapse;width:100%;max-width:720px;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;padding:6px 8px;border-bottom:2px solid #e5e7eb;">Product</th>
+                    <th style="text-align:left;padding:6px 8px;border-bottom:2px solid #e5e7eb;">Barcode</th>
+                    <th style="text-align:center;padding:6px 8px;border-bottom:2px solid #e5e7eb;">Qty</th>
+                    <th style="text-align:right;padding:6px 8px;border-bottom:2px solid #e5e7eb;">Price</th>
+                    <th style="text-align:right;padding:6px 8px;border-bottom:2px solid #e5e7eb;">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ownerOrderItemsHtml}
                 </tbody>
               </table>`;
 
@@ -238,7 +275,7 @@ const createOrder = async (req, res) => {
               <p style="margin:0;color:#374151;"><strong>Payment:</strong> ${(completeOrder.payment_method || 'stripe').toUpperCase()} · ${completeOrder.payment_status || 'paid'}</p>
               ${completeOrder.transaction_id ? `<p style="margin:0;color:#374151;"><strong>Payment Intent:</strong> ${completeOrder.transaction_id}</p>` : ''}
               <h3 style="margin-top:18px;color:#111827;">Order summary</h3>
-              ${itemsTableHtml}
+              ${ownerItemsTableHtml}
               ${totalsHtml}
               <p style="margin-top:18px;color:#6b7280;font-size:13px;">
                 This notification is from IBelieveThis.

@@ -73,6 +73,7 @@ export async function buildOrderItems(items) {
       product_snapshot: {
         name: product.name,
         sku: product.sku,
+        barcode: product.barcode || null,
         image_url: product.image_url,
       },
     });
