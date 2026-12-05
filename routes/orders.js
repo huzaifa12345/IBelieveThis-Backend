@@ -11,14 +11,13 @@ import {
   getFailedEmails,
   retrySingleEmail
 } from '../controllers/OrderController.js';
-import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { authenticateToken, requireAdmin, optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Orders require a logged-in customer so user_id is always set (NOT NULL on live DB).
-// Keep /guest alias for older clients — same auth + same handler.
-router.post('/guest', authenticateToken, createOrder);
-router.post('/', authenticateToken, createOrder);
+// Guest or logged-in checkout (optionalAuth). Guest orders store user_id = null + shipping email.
+router.post('/guest', optionalAuth, createOrder);
+router.post('/', optionalAuth, createOrder);
 router.get('/my-orders', authenticateToken, getUserOrders);
 
 // Static admin paths MUST be registered before /:id or Express treats them as IDs

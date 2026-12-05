@@ -29,11 +29,8 @@ const createOrder = async (req, res) => {
       transaction_id
     } = req.body;
 
-    // Always bind order to the authenticated customer (JWT). Never trust body.user_id.
-    const userId = req.user?.id;
-    if (!userId) {
-      return res.status(401).json({ error: 'Login required to place an order' });
-    }
+    // Logged-in: bind to JWT user. Guest: user_id null (never trust body.user_id).
+    const userId = req.user?.id || null;
 
     if (!items || items.length === 0) {
       return res.status(400).json({ error: 'Order must contain at least one item' });
@@ -41,6 +38,19 @@ const createOrder = async (req, res) => {
     
     if (!shipping_address) {
       return res.status(400).json({ error: 'Shipping address is required' });
+    }
+
+    const guestEmail = String(
+      shipping_address?.email || shipping_address?.Email || ''
+    ).trim();
+    if (!userId && !guestEmail) {
+      return res.status(400).json({
+        error: 'Email is required for guest checkout',
+      });
+    }
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail);
+    if (!userId && !emailOk) {
+      return res.status(400).json({ error: 'Please enter a valid email address' });
     }
 
     const { calculatedSubtotal, orderItems } = await buildOrderItems(items);
@@ -115,7 +125,8 @@ const createOrder = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'first_name', 'last_name', 'email']
+          attributes: ['id', 'first_name', 'last_name', 'email'],
+          required: false,
         }
       ]
     });
