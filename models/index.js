@@ -11,6 +11,7 @@ import WebsiteSetting from "./WebsiteSetting.js";
 import FailedEmail from "./FailedEmail.js";
 import PaymentAudit from "./PaymentAudit.js";
 import ContactMessage from "./ContactMessage.js";
+import AnalyticsEvent from "./AnalyticsEvent.js";
 
 // Initialize Review model
 const Review = initReview(sequelize);
@@ -72,4 +73,5 @@ export {
   FailedEmailModel,
   PaymentAudit,
   ContactMessage,
+  AnalyticsEvent,
 };

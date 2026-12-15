@@ -23,6 +23,7 @@ import { ensureShippingSettings } from './services/shippingSettingsService.js';
 import { ensureBrandSettings } from './services/websiteBrandSettingsService.js';
 import { ensureStoreContentSettings } from './services/storeContentSettingsService.js';
 import contactRoutes from './routes/contact.js';
+import analyticsRoutes from './routes/analytics.js';
 import { ensureFailedEmailTimestamps } from './scripts/fixFailedEmailTimestamps.js';
 import { getSitemap, rebuildSitemap } from './controllers/SitemapController.js';
 import { authenticateToken, requireAdmin } from './middleware/auth.js';
@@ -118,6 +119,7 @@ app.use('/api/website-settings', websiteSetting);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/shipping', shippingRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Live SEO sitemap (DB-driven — new products appear automatically)
 app.get('/sitemap.xml', getSitemap);
