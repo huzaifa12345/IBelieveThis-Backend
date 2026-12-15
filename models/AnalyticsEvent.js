@@ -49,6 +49,11 @@ const AnalyticsEvent = sequelize.define(
       type: DataTypes.STRING(64),
       allowNull: true,
     },
+    product_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      index: true,
+    },
   },
   {
     tableName: 'analytics_events',

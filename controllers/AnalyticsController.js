@@ -126,6 +126,12 @@ export const collectAnalytics = async (req, res) => {
       city = geo.city;
     }
 
+    const rawPid = req.body?.product_id;
+    const productId =
+      rawPid != null && rawPid !== '' && Number.isFinite(Number(rawPid))
+        ? parseInt(rawPid, 10)
+        : null;
+
     await AnalyticsEvent.create({
       event_type: eventType,
       path,
@@ -136,6 +142,7 @@ export const collectAnalytics = async (req, res) => {
       region,
       city,
       ip_hash: hashIp(ip),
+      product_id: productId,
     });
 
     return res.status(204).end();
@@ -145,26 +152,89 @@ export const collectAnalytics = async (req, res) => {
   }
 };
 
-/** Admin — realtime + today summary */
+function startOfLocalDay(d = new Date()) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function endOfLocalDay(d = new Date()) {
+  const x = new Date(d);
+  x.setHours(23, 59, 59, 999);
+  return x;
+}
+
+function startOfWeekMonday(d = new Date()) {
+  const x = startOfLocalDay(d);
+  const day = x.getDay(); // 0 Sun
+  const diff = day === 0 ? 6 : day - 1;
+  x.setDate(x.getDate() - diff);
+  return x;
+}
+
+function parseRange(query = {}) {
+  const now = new Date();
+  const range = String(query.range || 'today').toLowerCase();
+  let from = startOfLocalDay(now);
+  let to = now;
+  let label = 'Today';
+
+  if (range === '7d' || range === '7days') {
+    from = startOfLocalDay(new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000));
+    label = 'Last 7 days';
+  } else if (range === 'week') {
+    from = startOfWeekMonday(now);
+    label = 'This week';
+  } else if (range === 'month') {
+    from = startOfLocalDay(new Date(now.getFullYear(), now.getMonth(), 1));
+    label = 'This month';
+  } else if (range === 'custom') {
+    const fromRaw = query.from ? new Date(query.from) : null;
+    const toRaw = query.to ? new Date(query.to) : null;
+    if (fromRaw && !Number.isNaN(fromRaw.getTime())) from = startOfLocalDay(fromRaw);
+    if (toRaw && !Number.isNaN(toRaw.getTime())) to = endOfLocalDay(toRaw);
+    if (to > now) to = now;
+    if (from > to) from = startOfLocalDay(to);
+    label = 'Custom range';
+  } else {
+    // today
+    from = startOfLocalDay(now);
+    label = 'Today';
+  }
+
+  // Cap custom/lookback at 90 days
+  const minFrom = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+  if (from < minFrom) from = minFrom;
+
+  return { range: range === '7days' ? '7d' : range, from, to, label };
+}
+
+/** Admin — realtime + period summary (?range=today|7d|week|month|custom&from=&to=) */
 export const getAnalyticsSummary = async (req, res) => {
   try {
     const now = new Date();
     const mins = (n) => new Date(now.getTime() - n * 60 * 1000);
-    const startOfDay = new Date(now);
-    startOfDay.setHours(0, 0, 0, 0);
+    const { range, from, to, label } = parseRange(req.query);
+    const periodWhere = { createdAt: { [Op.gte]: from, [Op.lte]: to } };
 
     const since5 = mins(5);
     const since15 = mins(15);
-    const since30 = mins(30);
 
     const [
       activeNow,
       views5,
       views15,
-      viewsToday,
+      viewsPeriod,
+      visitorsPeriod,
       byCountry,
       topPages,
       recent,
+      addsPeriod,
+      checkoutsPeriod,
+      purchasesPeriod,
+      cartSessions,
+      purchaseSessions,
+      topCartProducts,
     ] = await Promise.all([
       AnalyticsEvent.count({
         distinct: true,
@@ -178,7 +248,12 @@ export const getAnalyticsSummary = async (req, res) => {
         where: { event_type: 'page_view', createdAt: { [Op.gte]: since15 } },
       }),
       AnalyticsEvent.count({
-        where: { event_type: 'page_view', createdAt: { [Op.gte]: startOfDay } },
+        where: { event_type: 'page_view', ...periodWhere },
+      }),
+      AnalyticsEvent.count({
+        distinct: true,
+        col: 'session_id',
+        where: { ...periodWhere },
       }),
       AnalyticsEvent.findAll({
         attributes: [
@@ -186,10 +261,7 @@ export const getAnalyticsSummary = async (req, res) => {
           [fn('COUNT', col('id')), 'views'],
           [fn('COUNT', fn('DISTINCT', col('session_id'))), 'visitors'],
         ],
-        where: {
-          event_type: 'page_view',
-          createdAt: { [Op.gte]: startOfDay },
-        },
+        where: { event_type: 'page_view', ...periodWhere },
         group: ['country'],
         order: [[literal('views'), 'DESC']],
         limit: 25,
@@ -197,10 +269,7 @@ export const getAnalyticsSummary = async (req, res) => {
       }),
       AnalyticsEvent.findAll({
         attributes: ['path', [fn('COUNT', col('id')), 'views']],
-        where: {
-          event_type: 'page_view',
-          createdAt: { [Op.gte]: startOfDay },
-        },
+        where: { event_type: 'page_view', ...periodWhere },
         group: ['path'],
         order: [[literal('views'), 'DESC']],
         limit: 15,
@@ -216,33 +285,75 @@ export const getAnalyticsSummary = async (req, res) => {
           'city',
           'referrer',
           'session_id',
+          'product_id',
           'createdAt',
         ],
-        where: { createdAt: { [Op.gte]: since30 } },
+        where: { ...periodWhere },
         order: [['createdAt', 'DESC']],
-        limit: 40,
+        limit: 50,
+      }),
+      AnalyticsEvent.count({
+        where: { event_type: 'add_to_cart', ...periodWhere },
+      }),
+      AnalyticsEvent.count({
+        where: { event_type: 'begin_checkout', ...periodWhere },
+      }),
+      AnalyticsEvent.count({
+        where: { event_type: 'purchase', ...periodWhere },
+      }),
+      AnalyticsEvent.findAll({
+        attributes: [[fn('DISTINCT', col('session_id')), 'session_id']],
+        where: { event_type: 'add_to_cart', ...periodWhere },
+        raw: true,
+      }),
+      AnalyticsEvent.findAll({
+        attributes: [[fn('DISTINCT', col('session_id')), 'session_id']],
+        where: { event_type: 'purchase', ...periodWhere },
+        raw: true,
+      }),
+      AnalyticsEvent.findAll({
+        attributes: ['title', 'path', [fn('COUNT', col('id')), 'adds']],
+        where: { event_type: 'add_to_cart', ...periodWhere },
+        group: ['title', 'path'],
+        order: [[literal('adds'), 'DESC']],
+        limit: 10,
+        raw: true,
       }),
     ]);
 
-    const visitorsToday = await AnalyticsEvent.count({
-      distinct: true,
-      col: 'session_id',
-      where: { createdAt: { [Op.gte]: startOfDay } },
-    });
+    const purchaseSet = new Set((purchaseSessions || []).map((r) => r.session_id));
+    const abandonedSessions = (cartSessions || []).filter(
+      (r) => r.session_id && !purchaseSet.has(r.session_id)
+    ).length;
+
+    const period = {
+      page_views: viewsPeriod,
+      visitors: visitorsPeriod,
+      add_to_cart: addsPeriod,
+      begin_checkout: checkoutsPeriod,
+      purchases: purchasesPeriod,
+      cart_sessions: (cartSessions || []).length,
+      abandoned_carts: abandonedSessions,
+    };
 
     res.set('Cache-Control', 'private, no-store');
     res.json({
       ok: true,
       generated_at: now.toISOString(),
+      range: {
+        key: range,
+        label,
+        from: from.toISOString(),
+        to: to.toISOString(),
+      },
       live: {
         active_visitors_5m: activeNow,
         page_views_5m: views5,
         page_views_15m: views15,
       },
-      today: {
-        page_views: viewsToday,
-        visitors: visitorsToday,
-      },
+      // keep `today` key for older clients; same as period
+      today: period,
+      period,
       by_country: (byCountry || []).map((r) => ({
         country: r.country || 'Unknown',
         views: Number(r.views) || 0,
@@ -252,6 +363,11 @@ export const getAnalyticsSummary = async (req, res) => {
         path: r.path,
         views: Number(r.views) || 0,
       })),
+      top_cart_products: (topCartProducts || []).map((r) => ({
+        title: r.title || r.path,
+        path: r.path,
+        adds: Number(r.adds) || 0,
+      })),
       recent: (recent || []).map((e) => ({
         id: e.id,
         event_type: e.event_type,
@@ -260,6 +376,7 @@ export const getAnalyticsSummary = async (req, res) => {
         country: e.country || 'Unknown',
         city: e.city,
         referrer: e.referrer,
+        product_id: e.product_id || null,
         at: e.createdAt,
       })),
     });
