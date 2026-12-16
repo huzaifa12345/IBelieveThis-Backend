@@ -76,11 +76,11 @@ Use the Contact page or the support email listed in store settings.`,
   },
   {
     key: 'policy_terms',
-    value: `TERMS OF SERVICE — IBelieveThis
+    value: `TERMS AND CONDITIONS — IBelieveThis
 
 Last updated: June 18, 2026
 
-By using https://www.ibelievethis.us you agree to these Terms.
+By using https://www.ibelievethis.us you agree to these Terms and Conditions.
 
 1. Products & pricing
 Product descriptions and prices may change. Prices are shown in USD. Tax and shipping are calculated at checkout as configured in our store settings.
@@ -103,7 +103,7 @@ These terms are governed by the laws of the United States of America.
 7. Contact
 Questions? Use our Contact page.`,
     type: 'text',
-    description: 'Terms of Service page body',
+    description: 'Terms and Conditions page body',
     category: 'policies',
     sort_order: 11,
   },
