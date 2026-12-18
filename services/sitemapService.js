@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { Product, Category } from '../models/index.js';
 import { productPathSlug, slugify } from '../utils/slugify.js';
+import { PUBLIC_INDEXABLE_STATIC_PAGES } from '../config/publicStaticPaths.js';
 
 /** Canonical public host — must be www (non-www 308s to www). */
 const SITE = (process.env.PUBLIC_SITE_URL || 'https://www.ibelievethis.us')
@@ -56,29 +57,17 @@ export async function buildSitemapXml() {
     Category.findAll({ where: { is_active: true }, order: [['id', 'ASC']] }),
   ]);
 
-  const guideSlugs = [
-    'what-is-a-motorcycle-guardian-bell',
-    'how-to-hang-a-guardian-bell',
-    'how-to-choose-biker-boots',
-  ];
-
-  const staticPages = [
-    urlEntry(`${SITE}/`, { priority: '1.0', changefreq: 'daily' }),
-    urlEntry(`${SITE}/all-products`, { priority: '0.9', changefreq: 'daily' }),
-    urlEntry(`${SITE}/about`, { priority: '0.6', changefreq: 'monthly' }),
-    urlEntry(`${SITE}/contact`, { priority: '0.5', changefreq: 'monthly' }),
-    urlEntry(`${SITE}/faq`, { priority: '0.7', changefreq: 'monthly' }),
-    urlEntry(`${SITE}/size-guide`, { priority: '0.7', changefreq: 'monthly' }),
-    urlEntry(`${SITE}/guides`, { priority: '0.7', changefreq: 'monthly' }),
-    ...guideSlugs.map((slug) =>
-      urlEntry(`${SITE}/guides/${slug}`, { priority: '0.6', changefreq: 'monthly' })
-    ),
-    urlEntry(`${SITE}/return-policy`, { priority: '0.5', changefreq: 'monthly' }),
-    urlEntry(`${SITE}/privacy-policy`, { priority: '0.4', changefreq: 'yearly' }),
-    urlEntry(`${SITE}/terms-and-conditions`, { priority: '0.4', changefreq: 'yearly' }),
-    urlEntry(`${SITE}/terms-of-service`, { priority: '0.3', changefreq: 'yearly' }),
-    urlEntry(`${SITE}/shipping-policy`, { priority: '0.5', changefreq: 'monthly' }),
-  ];
+  // Static URLs come from one list that matches prerendered frontend 200 routes.
+  // Canonical Terms URL only — aliases 301 on the frontend after deploy.
+  const seenStatic = new Set();
+  const staticPages = PUBLIC_INDEXABLE_STATIC_PAGES.filter((page) => {
+    if (seenStatic.has(page.path)) return false;
+    seenStatic.add(page.path);
+    return true;
+  }).map((page) => {
+    const loc = page.path === '/' ? `${SITE}/` : `${SITE}${page.path}`;
+    return urlEntry(loc, { priority: page.priority, changefreq: page.changefreq });
+  });
 
   const categoryPages = categories.map((cat) =>
     urlEntry(`${SITE}/category/${categoryPublicSlug(cat)}`, {
