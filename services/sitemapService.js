@@ -66,7 +66,12 @@ export async function buildSitemapXml() {
     return true;
   }).map((page) => {
     const loc = page.path === '/' ? `${SITE}/` : `${SITE}${page.path}`;
-    return urlEntry(loc, { priority: page.priority, changefreq: page.changefreq });
+    // Only emit lastmod when a real date exists (guides). Do not fake dates on other static pages.
+    return urlEntry(loc, {
+      priority: page.priority,
+      changefreq: page.changefreq,
+      lastmod: page.lastmod || undefined,
+    });
   });
 
   const categoryPages = categories.map((cat) =>

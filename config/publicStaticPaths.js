@@ -11,9 +11,25 @@ export const PUBLIC_INDEXABLE_STATIC_PAGES = [
   { path: '/faq', priority: '0.7', changefreq: 'monthly' },
   { path: '/size-guide', priority: '0.7', changefreq: 'monthly' },
   { path: '/guides', priority: '0.7', changefreq: 'monthly' },
-  { path: '/guides/what-is-a-motorcycle-guardian-bell', priority: '0.6', changefreq: 'monthly' },
-  { path: '/guides/how-to-hang-a-guardian-bell', priority: '0.6', changefreq: 'monthly' },
-  { path: '/guides/how-to-choose-biker-boots', priority: '0.6', changefreq: 'monthly' },
+  // lastmod must match Frontend/src/content/guides.js dateModified
+  {
+    path: '/guides/what-is-a-motorcycle-guardian-bell',
+    priority: '0.6',
+    changefreq: 'monthly',
+    lastmod: '2026-07-12',
+  },
+  {
+    path: '/guides/how-to-hang-a-guardian-bell',
+    priority: '0.6',
+    changefreq: 'monthly',
+    lastmod: '2026-07-12',
+  },
+  {
+    path: '/guides/how-to-choose-biker-boots',
+    priority: '0.6',
+    changefreq: 'monthly',
+    lastmod: '2026-07-12',
+  },
   { path: '/return-policy', priority: '0.5', changefreq: 'monthly' },
   { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
   { path: '/terms-and-conditions', priority: '0.4', changefreq: 'yearly' },
