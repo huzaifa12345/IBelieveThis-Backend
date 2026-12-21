@@ -5,8 +5,8 @@ export const CURRENCY = 'usd';
 
 // Kept for scripts / backwards compatibility — prefer getShippingConfig().
 export const TAX_RATE = 0.083;
-export const FREE_SHIPPING_THRESHOLD = 100;
-export const STANDARD_SHIPPING_USD = 10;
+export const FREE_SHIPPING_THRESHOLD = 0;
+export const STANDARD_SHIPPING_USD = 0;
 
 export function roundMoney(n) {
   return Math.round(Number(n) * 100) / 100;

@@ -1,8 +1,8 @@
 import WebsiteSetting from '../models/WebsiteSetting.js';
 
 export const DEFAULT_SHIPPING = {
-  standard_cost: 10,
-  free_threshold: 100,
+  standard_cost: 0,
+  free_threshold: 0,
   label: 'Standard Delivery',
   // Admin edits this as a percent (8.3 = 8.3%). Internally we also expose tax_rate as 0.083.
   tax_rate_percent: 8.3,
