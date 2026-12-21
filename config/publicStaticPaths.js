@@ -10,8 +10,13 @@ export const PUBLIC_INDEXABLE_STATIC_PAGES = [
   { path: '/contact', priority: '0.5', changefreq: 'monthly' },
   { path: '/faq', priority: '0.7', changefreq: 'monthly' },
   { path: '/size-guide', priority: '0.7', changefreq: 'monthly' },
-  { path: '/guides', priority: '0.7', changefreq: 'monthly' },
-  // lastmod must match Frontend/src/content/guides.js dateModified
+  // lastmod on /guides = newest guide dateModified (see Frontend/src/content/guides.js)
+  {
+    path: '/guides',
+    priority: '0.7',
+    changefreq: 'monthly',
+    lastmod: '2026-07-12',
+  },
   {
     path: '/guides/what-is-a-motorcycle-guardian-bell',
     priority: '0.6',
