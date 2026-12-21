@@ -25,7 +25,7 @@ export const STORE_CONTENT_DEFAULTS = [
   { key: 'social_etsy', value: 'https://www.etsy.com/shop/IBelieveThis', type: 'url', description: 'Etsy shop URL', category: 'social', sort_order: 4 },
 
   // Returns
-  { key: 'return_window_days', value: '15', type: 'text', description: 'Return / exchange window (days)', category: 'policies', sort_order: 1 },
+  { key: 'return_window_days', value: '10', type: 'text', description: 'Return / exchange window (days)', category: 'policies', sort_order: 1 },
   {
     key: 'return_shipping_rule',
     value:
