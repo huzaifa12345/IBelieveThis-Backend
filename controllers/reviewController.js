@@ -1,5 +1,6 @@
 import { Review, Product } from '../models/index.js';
 import { Op } from 'sequelize';
+import { isVerifiedBuyer } from '../services/reviewRequestService.js';
 
 // Create a new review
 export const createReview = async (req, res) => {
@@ -7,9 +8,16 @@ export const createReview = async (req, res) => {
     const { product_id, customer_name, rating, comment, email, review_images } = req.body;
 
     // Validate required fields
-    if (!product_id || !customer_name || !rating || !comment) {
+    if (!product_id || !customer_name || !rating || !comment || !email) {
       return res.status(400).json({ 
-        error: 'Missing required fields: product_id, customer_name, rating, comment' 
+        error: 'Missing required fields: product_id, customer_name, rating, comment, email' 
+      });
+    }
+
+    const verified = await isVerifiedBuyer({ email, productId: product_id });
+    if (!verified) {
+      return res.status(403).json({
+        error: 'Reviews are open to verified buyers only. Use the email from a paid order that includes this product.',
       });
     }
 
@@ -32,7 +40,8 @@ export const createReview = async (req, res) => {
       customer_name,
       rating,
       comment,
-      email: email || null,
+      email: String(email).trim().toLowerCase(),
+      is_verified: true,
       review_images: review_images || []
     });
 

@@ -88,6 +88,15 @@ const Order = sequelize.define("Order", {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  fulfilled_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+    comment: 'Set when the order is first marked shipped or delivered',
+  },
+  review_request_sent_at: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 }, {
   tableName: 'orders',
   underscored: true,

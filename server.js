@@ -29,6 +29,7 @@ import { getSitemap, rebuildSitemap } from './controllers/SitemapController.js';
 import { getMerchantFeed } from './controllers/MerchantFeedController.js';
 import { authenticateToken, requireAdmin } from './middleware/auth.js';
 import { refreshSitemapAsync } from './services/sitemapService.js';
+import { startReviewRequestScheduler } from './services/reviewRequestService.js';
 
 const app = express();
 
@@ -191,6 +192,7 @@ const startServer = async () => {
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
+    startReviewRequestScheduler();
   } catch (error) {
     console.error('Unable to connect to the database:', error);
     process.exit(1); // Error ki surat mein process band kar dein
