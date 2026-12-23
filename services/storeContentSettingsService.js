@@ -5,17 +5,22 @@ export const STORE_CONTENT_DEFAULTS = [
   // Contact
   { key: 'contact_email', value: '', type: 'text', description: 'Public support email', category: 'contact', sort_order: 1 },
   { key: 'contact_phone', value: '', type: 'text', description: 'Public phone (optional)', category: 'contact', sort_order: 2 },
-  { key: 'contact_address', value: '', type: 'text', description: 'Business address (optional — leave blank until ready)', category: 'contact', sort_order: 3 },
-  { key: 'business_hours', value: 'Mon–Fri, 9am–5pm US Eastern', type: 'text', description: 'Business hours', category: 'contact', sort_order: 4 },
-  { key: 'reply_time', value: 'We typically reply within 1–2 business days.', type: 'text', description: 'Expected reply time', category: 'contact', sort_order: 5 },
-  { key: 'service_area', value: 'United States', type: 'text', description: 'Primary service area (shown on About/Contact)', category: 'contact', sort_order: 6 },
+  { key: 'contact_address', value: '', type: 'text', description: 'Human-readable business address shown on Contact/About (optional). Not parsed for JSON-LD.', category: 'contact', sort_order: 3 },
+  { key: 'address_street', value: '', type: 'text', description: 'Structured street address for Organization JSON-LD (optional). Leave blank until ready.', category: 'contact', sort_order: 4 },
+  { key: 'address_city', value: '', type: 'text', description: 'Structured city for Organization JSON-LD. PostalAddress emits only when city, region, and country are all filled.', category: 'contact', sort_order: 5 },
+  { key: 'address_region', value: '', type: 'text', description: 'Structured state/region for Organization JSON-LD. PostalAddress emits only when city, region, and country are all filled.', category: 'contact', sort_order: 6 },
+  { key: 'address_postal_code', value: '', type: 'text', description: 'Structured postal code for Organization JSON-LD (optional).', category: 'contact', sort_order: 7 },
+  { key: 'address_country', value: '', type: 'text', description: 'Structured country for Organization JSON-LD (e.g. US). PostalAddress emits only when city, region, and country are all filled.', category: 'contact', sort_order: 8 },
+  { key: 'business_hours', value: 'Mon–Fri, 9am–5pm US Eastern', type: 'text', description: 'Business hours', category: 'contact', sort_order: 9 },
+  { key: 'reply_time', value: 'We typically reply within 1–2 business days.', type: 'text', description: 'Expected reply time', category: 'contact', sort_order: 10 },
+  { key: 'service_area', value: 'United States', type: 'text', description: 'Primary service area (shown on About/Contact)', category: 'contact', sort_order: 11 },
   {
     key: 'etsy_selling_history',
     value: '',
     type: 'text',
     description: 'Optional Etsy selling history blurb (e.g. “Selling on Etsy since 2019”). Leave blank if unused — never invent stats.',
     category: 'contact',
-    sort_order: 7,
+    sort_order: 12,
   },
 
   // Social (empty = hidden in footer)
