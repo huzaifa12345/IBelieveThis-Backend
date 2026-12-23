@@ -26,6 +26,7 @@ import contactRoutes from './routes/contact.js';
 import analyticsRoutes from './routes/analytics.js';
 import { ensureFailedEmailTimestamps } from './scripts/fixFailedEmailTimestamps.js';
 import { getSitemap, rebuildSitemap } from './controllers/SitemapController.js';
+import { getMerchantFeed } from './controllers/MerchantFeedController.js';
 import { authenticateToken, requireAdmin } from './middleware/auth.js';
 import { refreshSitemapAsync } from './services/sitemapService.js';
 
@@ -125,6 +126,8 @@ app.use('/api/analytics', analyticsRoutes);
 app.get('/sitemap.xml', getSitemap);
 app.get('/api/sitemap.xml', getSitemap);
 app.post('/api/sitemap/rebuild', authenticateToken, requireAdmin, rebuildSitemap);
+app.get('/feeds/google-merchant.xml', getMerchantFeed);
+app.get('/api/feeds/google-merchant.xml', getMerchantFeed);
 
 // Lightweight warm / uptime ping (also at /health for cron convenience)
 const healthHandler = (req, res) => {
