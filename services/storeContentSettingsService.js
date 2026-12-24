@@ -28,9 +28,12 @@ export const STORE_CONTENT_DEFAULTS = [
   { key: 'social_facebook', value: '', type: 'url', description: 'Facebook page URL', category: 'social', sort_order: 2 },
   { key: 'social_instagram', value: '', type: 'url', description: 'Instagram profile URL', category: 'social', sort_order: 3 },
   { key: 'social_etsy', value: 'https://www.etsy.com/shop/IBelieveThis', type: 'url', description: 'Etsy shop URL', category: 'social', sort_order: 4 },
+  { key: 'etsy_rating', value: '', type: 'text', description: 'Etsy shop rating shown in the optional trust strip (e.g. 4.9). Leave blank to hide the strip.', category: 'social', sort_order: 5 },
+  { key: 'etsy_review_count', value: '', type: 'text', description: 'Etsy review count shown in the optional trust strip. Leave blank to hide the strip.', category: 'social', sort_order: 6 },
 
   // Returns
   { key: 'return_window_days', value: '7', type: 'text', description: 'Return / exchange window (days)', category: 'policies', sort_order: 1 },
+  { key: 'review_request_delay_days', value: '', type: 'text', description: 'Days after an order is marked shipped or delivered before a review-request email is sent. Leave blank to disable.', category: 'policies', sort_order: 3 },
   {
     key: 'return_shipping_rule',
     value:

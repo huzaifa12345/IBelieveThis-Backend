@@ -483,6 +483,12 @@ const updateOrderStatus = async (req, res) => {
     if (tracking_number) {
       updateData.tracking_number = tracking_number;
     }
+    if (
+      (status === 'shipped' || status === 'delivered') &&
+      !order.fulfilled_at
+    ) {
+      updateData.fulfilled_at = new Date();
+    }
 
     // If order is being marked as delivered, reduce stock
     if (status === 'delivered' && oldStatus !== 'delivered') {
